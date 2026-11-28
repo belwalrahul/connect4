@@ -4,7 +4,7 @@ import os
 import random
 import csv
 
-def initialize_board(p_value):
+def initialize_board(p_value=0.4):
     G = nx.DiGraph()
     for i in range(6):
         for j in range(6):
@@ -75,6 +75,10 @@ def calculate_win_probabilities(G, player):
     return win_probabilities
 
 def drop_piece(G, column, player):
+    # A column whose top node is already taken cannot be played.
+    if G.nodes[(0, column)]["piece"] is not None:
+        return None
+
     path_taken = []
 
     # First, occupy the specified node
@@ -170,7 +174,10 @@ def simulate_single_game_with_centrality(p_value):
         # visualize_board(G)
         # print_board(G)
         player = players[turn % 2]
-        column = random.randint(0, 5)
+        free_columns = [c for c in range(6) if G.nodes[(0, c)]["piece"] is None]
+        if not free_columns:
+            return "Tie", turn, [], nx.number_of_isolates(G)
+        column = random.choice(free_columns)
         isolates = nx.number_of_isolates(G)
 
         if 0 <= column <= 5 and drop_piece(G, column, player):

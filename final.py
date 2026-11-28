@@ -42,6 +42,10 @@ def visualize_board(G):
 
 
 def drop_piece(G, column, player):
+    # A column whose top node is already taken cannot be played.
+    if G.nodes[(0, column)]['piece'] is not None:
+        return None
+
     path_taken = []
     
     # First, occupy the specified node
@@ -125,6 +129,10 @@ def play_connect_four():
         # Suggest a move based on the search algorithm
 
         suggested_move = suggest_best_move(G, player)
+        if suggested_move is None or all(G.nodes[(0, c)]['piece'] is not None for c in range(6)):
+            print_board(G)
+            print("No moves left. It's a tie!")
+            break
         print(f"Suggested move for {player}: {suggested_move[0]}")
 
         win_probabilities_player = calculate_win_probabilities(G, player)
@@ -141,10 +149,7 @@ def play_connect_four():
             except ValueError:
                 print("Invalid input. Please enter a valid integer.")
 
-        row = suggested_move[1]
-        if G.nodes[(0, column)]['piece'] is None and row is not None:
-
-            drop_piece(G, column, player)
+        if drop_piece(G, column, player):
 
             if is_winner(G, player):
                 visualize_board(G)
